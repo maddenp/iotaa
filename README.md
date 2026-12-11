@@ -27,7 +27,7 @@ See the _In-Memory Asset_ topic in the _Cookbook_ section for a strategy for han
 
 ## Tasks
 
-A task is a decorated Python function that yields to `iotaa` its name and, depending on its type (see below), assets and/or required tasks. A task's identity is its name, so multiple tasks yielding the same name are considered equivalent, and `iotaa` will deduplicate them. For this reason, it is crucial to **ensure that distinct tasks yield distinct names**.
+A task is a decorated Python function that yields to `iotaa` its name and, depending on its type (see below), assets and/or required tasks. A task's identity is its name, so multiple tasks yielding the same name are considered equivalent, and `iotaa` will deduplicate them. For this reason, it is crucial to **ensure that distinct tasks yield distinct names**. (For help when debugging, when `iotaa` is run with verbose logging enabled, the logged `Task Graph` tree will show duplicate nodes tagged with `[DUPLICATE]`. If these appear in unexpected places in the tree, consider yielding distinct task names.)
 
 Following its `yield` statements, a task that readies an asset provides action code to do so, which is only executed if the assets of all required tasks are ready, and which may make use of those assets in its work.
 
@@ -178,7 +178,7 @@ In the base environment of a conda installation ([Miniforge](https://github.com/
 
 ## Important Notes and Tips
 
-- Tasks yielding the same task name are deemed equivalent by `iotaa`, which will add a single representative to the task graph for execution and discard duplicates. Be sure that distinct tasks yield distinct names. If it appears that `iotaa` is not executing all expected tasks, too-general task names may be the cause.
+- Tasks yielding the same task name are deemed equivalent by `iotaa`, which will add a single representative to the task graph for execution and discard duplicates. Be sure that distinct tasks yield distinct names. If it appears that `iotaa` is not executing all expected tasks, too-general task names may be the cause. Look for tasks marked `[DUPLICATE]` in the `Task Graph` section of the verbose log.
 - For efficient task-graph execution, if `iotaa` finds that a task's assets are ready, it will ignore all that task's requirements, adding no nodes for them to the task graph. Furthermore, when it _does_ process a task's requirement(s), it will discard any that are themselves ready. Thus, yielding assets as soon as possible, before doing any work constructing requirements, may speed up workflow execution.
 - Tasks whose assets are ready will not be re-executed, nor their requirements revisited. So, in order to force re-execution (for example, after a configuration change that would produce different assets) it is necessary to externally make them _not ready_, for example by deleting on-disk files for filesystem-based assets.
 - The `iotaa` keyword argument to task functions is reserved. Its value must be a dictionary whose keys are selected from the options below. Except when using the `root` option (see below), `iotaa` should not be specified when calling a task function to create a requirement inside another `iotaa`-decorated task function, but only (and optionally) when calling a task function to trigger execution of a task graph. It is consumed by `iotaa`, not passed on to task functions, and should not appear in task functions' argument lists. Since it does not appear in argument lists, linter complaints may need to be suppressed at some call sites.
@@ -367,32 +367,32 @@ Let's run this workflow with the `iotaa` CLI, requesting that the workflow start
 
 ```
 $ iotaa iotaa.demo a_cup_of_tea teatime
-[2026-10-25T18:21:26] INFO    The cup: Executing
-[2026-10-25T18:21:26] INFO    The cup: Getting cup
-[2026-10-25T18:21:26] INFO    The cup: Ready
-[2026-10-25T18:21:26] WARNING Box of tea bags (teatime/box-of-tea-bags): Not ready [external asset]
-[2026-10-25T18:21:26] INFO    The spoon: Executing
-[2026-10-25T18:21:26] INFO    The spoon: Getting spoon
-[2026-10-25T18:21:26] INFO    The spoon: Ready
-[2026-10-25T18:21:26] WARNING Tea bag in cup: Not ready
-[2026-10-25T18:21:26] WARNING Tea bag in cup: Requires:
-[2026-10-25T18:21:26] WARNING Tea bag in cup: ✔ The cup
-[2026-10-25T18:21:26] WARNING Tea bag in cup: ✖ Box of tea bags (teatime/box-of-tea-bags)
-[2026-10-25T18:21:26] WARNING Boiling water in cup: Not ready
-[2026-10-25T18:21:26] WARNING Boiling water in cup: Requires:
-[2026-10-25T18:21:26] WARNING Boiling water in cup: ✔ The cup
-[2026-10-25T18:21:26] WARNING Boiling water in cup: ✖ Tea bag in cup
-[2026-10-25T18:21:26] WARNING Steeped tea: Not ready
-[2026-10-25T18:21:26] WARNING Steeped tea: Requires:
-[2026-10-25T18:21:26] WARNING Steeped tea: ✖ Boiling water in cup
-[2026-10-25T18:21:26] WARNING Sugar in cup: Not ready
-[2026-10-25T18:21:26] WARNING Sugar in cup: Requires:
-[2026-10-25T18:21:26] WARNING Sugar in cup: ✔ The cup
-[2026-10-25T18:21:26] WARNING Sugar in cup: ✖ Steeped tea
-[2026-10-25T18:21:26] WARNING The perfect cup of tea: Not ready
-[2026-10-25T18:21:26] WARNING The perfect cup of tea: Requires:
-[2026-10-25T18:21:26] WARNING The perfect cup of tea: ✖ Sugar in cup
-[2026-10-25T18:21:26] WARNING The perfect cup of tea: ✔ The spoon
+[2026-12-11T05:04:16] INFO    The cup: Executing
+[2026-12-11T05:04:16] INFO    The cup: Getting cup
+[2026-12-11T05:04:16] INFO    The cup: Ready
+[2026-12-11T05:04:16] WARNING Box of tea bags (teatime/box-of-tea-bags): Not ready [external asset]
+[2026-12-11T05:04:16] INFO    The spoon: Executing
+[2026-12-11T05:04:16] INFO    The spoon: Getting spoon
+[2026-12-11T05:04:16] INFO    The spoon: Ready
+[2026-12-11T05:04:16] WARNING Tea bag in cup: Not ready
+[2026-12-11T05:04:16] WARNING Tea bag in cup: Requires:
+[2026-12-11T05:04:16] WARNING Tea bag in cup: ✔ The cup
+[2026-12-11T05:04:16] WARNING Tea bag in cup: ✖ Box of tea bags (teatime/box-of-tea-bags)
+[2026-12-11T05:04:16] WARNING Boiling water in cup: Not ready
+[2026-12-11T05:04:16] WARNING Boiling water in cup: Requires:
+[2026-12-11T05:04:16] WARNING Boiling water in cup: ✔ The cup
+[2026-12-11T05:04:16] WARNING Boiling water in cup: ✖ Tea bag in cup
+[2026-12-11T05:04:16] WARNING Steeped tea: Not ready
+[2026-12-11T05:04:16] WARNING Steeped tea: Requires:
+[2026-12-11T05:04:16] WARNING Steeped tea: ✖ Boiling water in cup
+[2026-12-11T05:04:16] WARNING Sugar in cup: Not ready
+[2026-12-11T05:04:16] WARNING Sugar in cup: Requires:
+[2026-12-11T05:04:16] WARNING Sugar in cup: ✔ The cup
+[2026-12-11T05:04:16] WARNING Sugar in cup: ✖ Steeped tea
+[2026-12-11T05:04:16] WARNING The perfect cup of tea: Not ready
+[2026-12-11T05:04:16] WARNING The perfect cup of tea: Requires:
+[2026-12-11T05:04:16] WARNING The perfect cup of tea: ✖ Sugar in cup
+[2026-12-11T05:04:16] WARNING The perfect cup of tea: ✔ The spoon
 ```
 
 There's lots to see during the first invocation. Most of the tasks cannot run due to not-ready requirements and so are themselves left in a not-ready state. Only the `cup()` and `spoon()` tasks, which have no requirements, execute and end in the `Ready` state. We will see in subsequent workflow invocations that these tasks are not executed again, as their assets will be found to be ready.
@@ -428,23 +428,23 @@ Iterate the workflow:
 
 ```
 $ iotaa iotaa.demo a_cup_of_tea teatime
-[2026-10-25T18:21:27] INFO    Tea bag in cup: Executing
-[2026-10-25T18:21:27] INFO    Tea bag in cup: Adding tea bag to cup
-[2026-10-25T18:21:27] INFO    Tea bag in cup: Ready
-[2026-10-25T18:21:27] INFO    Boiling water in cup: Executing
-[2026-10-25T18:21:27] INFO    Boiling water in cup: Adding water to cup
-[2026-10-25T18:21:27] INFO    Boiling water in cup: Ready
-[2026-10-25T18:21:27] INFO    Steeped tea: Executing
-[2026-10-25T18:21:27] WARNING Steeped tea: Tea needs to steep for 10s
-[2026-10-25T18:21:27] WARNING Steeped tea: Not ready
-[2026-10-25T18:21:27] WARNING Steeped tea: Requires:
-[2026-10-25T18:21:27] WARNING Steeped tea: ✔ Boiling water in cup
-[2026-10-25T18:21:27] WARNING Sugar in cup: Not ready
-[2026-10-25T18:21:27] WARNING Sugar in cup: Requires:
-[2026-10-25T18:21:27] WARNING Sugar in cup: ✖ Steeped tea
-[2026-10-25T18:21:27] WARNING The perfect cup of tea: Not ready
-[2026-10-25T18:21:27] WARNING The perfect cup of tea: Requires:
-[2026-10-25T18:21:27] WARNING The perfect cup of tea: ✖ Sugar in cup
+[2026-12-11T05:04:16] INFO    Tea bag in cup: Executing
+[2026-12-11T05:04:16] INFO    Tea bag in cup: Adding tea bag to cup
+[2026-12-11T05:04:16] INFO    Tea bag in cup: Ready
+[2026-12-11T05:04:16] INFO    Boiling water in cup: Executing
+[2026-12-11T05:04:16] INFO    Boiling water in cup: Adding water to cup
+[2026-12-11T05:04:16] INFO    Boiling water in cup: Ready
+[2026-12-11T05:04:16] INFO    Steeped tea: Executing
+[2026-12-11T05:04:16] WARNING Steeped tea: Tea needs to steep for 10s
+[2026-12-11T05:04:16] WARNING Steeped tea: Not ready
+[2026-12-11T05:04:16] WARNING Steeped tea: Requires:
+[2026-12-11T05:04:16] WARNING Steeped tea: ✔ Boiling water in cup
+[2026-12-11T05:04:16] WARNING Sugar in cup: Not ready
+[2026-12-11T05:04:16] WARNING Sugar in cup: Requires:
+[2026-12-11T05:04:16] WARNING Sugar in cup: ✖ Steeped tea
+[2026-12-11T05:04:16] WARNING The perfect cup of tea: Not ready
+[2026-12-11T05:04:16] WARNING The perfect cup of tea: Requires:
+[2026-12-11T05:04:16] WARNING The perfect cup of tea: ✖ Sugar in cup
 ```
 
 On-disk workflow state now:
@@ -466,7 +466,7 @@ Since the box of tea bags became available, the workflow was able to add a tea b
 ```
 $ iotaa iotaa.demo a_cup_of_tea teatime
 ...
-[2026-10-25T18:21:32] WARNING Steeped tea: Tea needs to steep for 4s
+[2026-12-11T05:04:21] WARNING Steeped tea: Tea needs to steep for 4s
 ...
 ```
 
@@ -474,10 +474,10 @@ Wait a bit and iterate again:
 
 ```
 $ iotaa iotaa.demo a_cup_of_tea teatime
-[2026-10-25T18:21:37] INFO    Sugar in cup: Executing
-[2026-10-25T18:21:37] INFO    Sugar in cup: Adding sugar to cup
-[2026-10-25T18:21:37] INFO    Sugar in cup: Ready
-[2026-10-25T18:21:37] INFO    The perfect cup of tea: Ready
+[2026-12-11T05:04:26] INFO    Sugar in cup: Executing
+[2026-12-11T05:04:26] INFO    Sugar in cup: Adding sugar to cup
+[2026-12-11T05:04:26] INFO    Sugar in cup: Ready
+[2026-12-11T05:04:26] INFO    The perfect cup of tea: Ready
 ```
 
 Now that the tea has steeped long enough, the sugar has been added:
@@ -499,7 +499,7 @@ One more iteration and we see that the workflow has reached its final state and 
 
 ```
 $ iotaa iotaa.demo a_cup_of_tea teatime
-[2026-10-25T18:21:37] INFO    The perfect cup of tea: Ready
+[2026-12-11T05:04:26] INFO    The perfect cup of tea: Ready
 ```
 
 One useful feature of this kind of workflow is its ability to recover from damage to its external state. Here, we remove the sugar from the tea (don't try this at home):
@@ -525,10 +525,10 @@ Note how the workflow detects the change to the readiness of its assets and reco
 
 ```
 $ iotaa iotaa.demo a_cup_of_tea teatime
-[2026-10-25T18:21:37] INFO    Sugar in cup: Executing
-[2026-10-25T18:21:37] INFO    Sugar in cup: Adding sugar to cup
-[2026-10-25T18:21:37] INFO    Sugar in cup: Ready
-[2026-10-25T18:21:37] INFO    The perfect cup of tea: Ready
+[2026-12-11T05:04:26] INFO    Sugar in cup: Executing
+[2026-12-11T05:04:26] INFO    Sugar in cup: Adding sugar to cup
+[2026-12-11T05:04:26] INFO    Sugar in cup: Ready
+[2026-12-11T05:04:26] INFO    The perfect cup of tea: Ready
 ```
 
 ```
@@ -569,24 +569,24 @@ Now request tea without sugar:
 
 ```
 $ iotaa iotaa.demo steeped_tea teatime
-[2026-10-25T18:21:37] INFO    Tea bag in cup: Executing
-[2026-10-25T18:21:37] INFO    Tea bag in cup: Adding tea bag to cup
-[2026-10-25T18:21:37] INFO    Tea bag in cup: Ready
-[2026-10-25T18:21:37] INFO    Boiling water in cup: Executing
-[2026-10-25T18:21:37] INFO    Boiling water in cup: Adding water to cup
-[2026-10-25T18:21:37] INFO    Boiling water in cup: Ready
-[2026-10-25T18:21:37] INFO    Steeped tea: Executing
-[2026-10-25T18:21:37] WARNING Steeped tea: Tea needs to steep for 10s
-[2026-10-25T18:21:37] WARNING Steeped tea: Not ready
-[2026-10-25T18:21:37] WARNING Steeped tea: Requires:
-[2026-10-25T18:21:37] WARNING Steeped tea: ✔ Boiling water in cup
+[2026-12-11T05:04:27] INFO    Tea bag in cup: Executing
+[2026-12-11T05:04:27] INFO    Tea bag in cup: Adding tea bag to cup
+[2026-12-11T05:04:27] INFO    Tea bag in cup: Ready
+[2026-12-11T05:04:27] INFO    Boiling water in cup: Executing
+[2026-12-11T05:04:27] INFO    Boiling water in cup: Adding water to cup
+[2026-12-11T05:04:27] INFO    Boiling water in cup: Ready
+[2026-12-11T05:04:27] INFO    Steeped tea: Executing
+[2026-12-11T05:04:27] WARNING Steeped tea: Tea needs to steep for 10s
+[2026-12-11T05:04:27] WARNING Steeped tea: Not ready
+[2026-12-11T05:04:27] WARNING Steeped tea: Requires:
+[2026-12-11T05:04:27] WARNING Steeped tea: ✔ Boiling water in cup
 ```
 
 After waiting for the tea to steep:
 
 ```
 $ iotaa iotaa.demo steeped_tea teatime
-[2026-10-25T18:21:47] INFO    Steeped tea: Ready
+[2026-12-11T05:04:37] INFO    Steeped tea: Ready
 ```
 
 On-disk state:
@@ -611,55 +611,56 @@ $ rm -rf teatime
 
 ```
 $ iotaa --verbose iotaa.demo a_cup_of_tea teatime
-[2026-10-25T18:21:47] DEBUG   Deduplicating task-graph nodes
-[2026-10-25T18:21:47] DEBUG   ──────────
-[2026-10-25T18:21:47] DEBUG   Task Graph
-[2026-10-25T18:21:47] DEBUG   ──────────
-[2026-10-25T18:21:47] DEBUG   The perfect cup of tea
-[2026-10-25T18:21:47] DEBUG     Sugar in cup
-[2026-10-25T18:21:47] DEBUG       The cup
-[2026-10-25T18:21:47] DEBUG       Steeped tea
-[2026-10-25T18:21:47] DEBUG         Boiling water in cup
-[2026-10-25T18:21:47] DEBUG           Tea bag in cup
-[2026-10-25T18:21:47] DEBUG             Box of tea bags (teatime/box-of-tea-bags)
-[2026-10-25T18:21:47] DEBUG     The spoon
-[2026-10-25T18:21:47] DEBUG   ─────────
-[2026-10-25T18:21:47] DEBUG   Execution
-[2026-10-25T18:21:47] DEBUG   ─────────
-[2026-10-25T18:21:47] INFO    The cup: Executing
-[2026-10-25T18:21:47] INFO    The cup: Getting cup
-[2026-10-25T18:21:47] INFO    The cup: Ready
-[2026-10-25T18:21:47] DEBUG   The cup: Task completed
-[2026-10-25T18:21:47] WARNING Box of tea bags (teatime/box-of-tea-bags): Not ready [external asset]
-[2026-10-25T18:21:47] DEBUG   Box of tea bags (teatime/box-of-tea-bags): Task completed
-[2026-10-25T18:21:47] INFO    The spoon: Executing
-[2026-10-25T18:21:47] INFO    The spoon: Getting spoon
-[2026-10-25T18:21:47] INFO    The spoon: Ready
-[2026-10-25T18:21:47] DEBUG   The spoon: Task completed
-[2026-10-25T18:21:47] WARNING Tea bag in cup: Not ready
-[2026-10-25T18:21:47] WARNING Tea bag in cup: Requires:
-[2026-10-25T18:21:47] WARNING Tea bag in cup: ✔ The cup
-[2026-10-25T18:21:47] WARNING Tea bag in cup: ✖ Box of tea bags (teatime/box-of-tea-bags)
-[2026-10-25T18:21:47] DEBUG   Tea bag in cup: Task completed
-[2026-10-25T18:21:47] WARNING Boiling water in cup: Not ready
-[2026-10-25T18:21:47] WARNING Boiling water in cup: Requires:
-[2026-10-25T18:21:47] WARNING Boiling water in cup: ✔ The cup
-[2026-10-25T18:21:47] WARNING Boiling water in cup: ✖ Tea bag in cup
-[2026-10-25T18:21:47] DEBUG   Boiling water in cup: Task completed
-[2026-10-25T18:21:47] WARNING Steeped tea: Not ready
-[2026-10-25T18:21:47] WARNING Steeped tea: Requires:
-[2026-10-25T18:21:47] WARNING Steeped tea: ✖ Boiling water in cup
-[2026-10-25T18:21:47] DEBUG   Steeped tea: Task completed
-[2026-10-25T18:21:47] WARNING Sugar in cup: Not ready
-[2026-10-25T18:21:47] WARNING Sugar in cup: Requires:
-[2026-10-25T18:21:47] WARNING Sugar in cup: ✔ The cup
-[2026-10-25T18:21:47] WARNING Sugar in cup: ✖ Steeped tea
-[2026-10-25T18:21:47] DEBUG   Sugar in cup: Task completed
-[2026-10-25T18:21:47] WARNING The perfect cup of tea: Not ready
-[2026-10-25T18:21:47] WARNING The perfect cup of tea: Requires:
-[2026-10-25T18:21:47] WARNING The perfect cup of tea: ✖ Sugar in cup
-[2026-10-25T18:21:47] WARNING The perfect cup of tea: ✔ The spoon
-[2026-10-25T18:21:47] DEBUG   The perfect cup of tea: Task completed
+[2026-12-11T05:04:37] DEBUG   ──────────
+[2026-12-11T05:04:37] DEBUG   Task Graph
+[2026-12-11T05:04:37] DEBUG   ──────────
+[2026-12-11T05:04:37] DEBUG   The perfect cup of tea
+[2026-12-11T05:04:37] DEBUG     Sugar in cup
+[2026-12-11T05:04:37] DEBUG       The cup
+[2026-12-11T05:04:37] DEBUG       Steeped tea
+[2026-12-11T05:04:37] DEBUG         Boiling water in cup
+[2026-12-11T05:04:37] DEBUG           The cup [DUPLICATE]
+[2026-12-11T05:04:37] DEBUG           Tea bag in cup
+[2026-12-11T05:04:37] DEBUG             The cup [DUPLICATE]
+[2026-12-11T05:04:37] DEBUG             Box of tea bags (teatime/box-of-tea-bags)
+[2026-12-11T05:04:37] DEBUG     The spoon
+[2026-12-11T05:04:37] DEBUG   ─────────
+[2026-12-11T05:04:37] DEBUG   Execution
+[2026-12-11T05:04:37] DEBUG   ─────────
+[2026-12-11T05:04:37] INFO    The cup: Executing
+[2026-12-11T05:04:37] INFO    The cup: Getting cup
+[2026-12-11T05:04:37] INFO    The cup: Ready
+[2026-12-11T05:04:37] DEBUG   The cup: Task completed
+[2026-12-11T05:04:37] WARNING Box of tea bags (teatime/box-of-tea-bags): Not ready [external asset]
+[2026-12-11T05:04:37] DEBUG   Box of tea bags (teatime/box-of-tea-bags): Task completed
+[2026-12-11T05:04:37] INFO    The spoon: Executing
+[2026-12-11T05:04:37] INFO    The spoon: Getting spoon
+[2026-12-11T05:04:37] INFO    The spoon: Ready
+[2026-12-11T05:04:37] DEBUG   The spoon: Task completed
+[2026-12-11T05:04:37] WARNING Tea bag in cup: Not ready
+[2026-12-11T05:04:37] WARNING Tea bag in cup: Requires:
+[2026-12-11T05:04:37] WARNING Tea bag in cup: ✔ The cup
+[2026-12-11T05:04:37] WARNING Tea bag in cup: ✖ Box of tea bags (teatime/box-of-tea-bags)
+[2026-12-11T05:04:37] DEBUG   Tea bag in cup: Task completed
+[2026-12-11T05:04:37] WARNING Boiling water in cup: Not ready
+[2026-12-11T05:04:37] WARNING Boiling water in cup: Requires:
+[2026-12-11T05:04:37] WARNING Boiling water in cup: ✔ The cup
+[2026-12-11T05:04:37] WARNING Boiling water in cup: ✖ Tea bag in cup
+[2026-12-11T05:04:37] DEBUG   Boiling water in cup: Task completed
+[2026-12-11T05:04:37] WARNING Steeped tea: Not ready
+[2026-12-11T05:04:37] WARNING Steeped tea: Requires:
+[2026-12-11T05:04:37] WARNING Steeped tea: ✖ Boiling water in cup
+[2026-12-11T05:04:37] DEBUG   Steeped tea: Task completed
+[2026-12-11T05:04:37] WARNING Sugar in cup: Not ready
+[2026-12-11T05:04:37] WARNING Sugar in cup: Requires:
+[2026-12-11T05:04:37] WARNING Sugar in cup: ✔ The cup
+[2026-12-11T05:04:37] WARNING Sugar in cup: ✖ Steeped tea
+[2026-12-11T05:04:37] DEBUG   Sugar in cup: Task completed
+[2026-12-11T05:04:37] WARNING The perfect cup of tea: Not ready
+[2026-12-11T05:04:37] WARNING The perfect cup of tea: Requires:
+[2026-12-11T05:04:37] WARNING The perfect cup of tea: ✖ Sugar in cup
+[2026-12-11T05:04:37] WARNING The perfect cup of tea: ✔ The spoon
+[2026-12-11T05:04:37] DEBUG   The perfect cup of tea: Task completed
 ```
 
 ## Graphing
@@ -762,34 +763,34 @@ Here's a synchronous run:
 
 ```
 $ bash -c "time iotaa fibonacci1 main 36 37"
-[2026-10-25T18:21:58] INFO    Fibonacci 36: Executing
-[2026-10-25T18:22:00] INFO    Fibonacci 36: Ready
-[2026-10-25T18:22:00] INFO    Fibonacci 37: Executing
-[2026-10-25T18:22:02] INFO    Fibonacci 37: Ready
-[2026-10-25T18:22:02] INFO    Main: Executing
-[2026-10-25T18:22:02] INFO    14930352 24157817
-[2026-10-25T18:22:02] INFO    Main: Ready
+[2026-12-11T05:04:48] INFO    Fibonacci 36: Executing
+[2026-12-11T05:04:49] INFO    Fibonacci 36: Ready
+[2026-12-11T05:04:49] INFO    Fibonacci 37: Executing
+[2026-12-11T05:04:51] INFO    Fibonacci 37: Ready
+[2026-12-11T05:04:51] INFO    Main: Executing
+[2026-12-11T05:04:51] INFO    14930352 24157817
+[2026-12-11T05:04:51] INFO    Main: Ready
 
-real	0m3.858s
-user	0m3.838s
-sys	0m0.018s
+real	0m3.833s
+user	0m3.813s
+sys	0m0.017s
 ```
 
 Unsurprisingly, using threads does not decrease the execution time much:
 
 ```
 $ bash -c "time iotaa --threads 2 fibonacci1 main 36 37"
-[2026-10-25T18:22:02] INFO    Fibonacci 36: Executing
-[2026-10-25T18:22:02] INFO    Fibonacci 37: Executing
-[2026-10-25T18:22:09] INFO    Fibonacci 36: Ready
-[2026-10-25T18:22:10] INFO    Fibonacci 37: Ready
-[2026-10-25T18:22:10] INFO    Main: Executing
-[2026-10-25T18:22:10] INFO    14930352 24157817
-[2026-10-25T18:22:10] INFO    Main: Ready
+[2026-12-11T05:04:51] INFO    Fibonacci 36: Executing
+[2026-12-11T05:04:51] INFO    Fibonacci 37: Executing
+[2026-12-11T05:05:02] INFO    Fibonacci 36: Ready
+[2026-12-11T05:05:04] INFO    Fibonacci 37: Ready
+[2026-12-11T05:05:04] INFO    Main: Executing
+[2026-12-11T05:05:04] INFO    14930352 24157817
+[2026-12-11T05:05:04] INFO    Main: Ready
 
-real	0m8.106s
-user	0m8.045s
-sys	0m0.048s
+real	0m12.579s
+user	0m12.552s
+sys	0m0.086s
 ```
 
 For CPU-bound tasks, use `multiprocessing` from the Python standard library to offload work on to separate CPU cores. Here, two two Fibonacci numbers are calculated in separate `Process`es, their value communicated back to the main process via a `Value` object:
@@ -845,34 +846,34 @@ This decreases the execution time:
 
 ```
 $ bash -c "time iotaa --threads 2 fibonacci2 main 36 37"
-[2026-10-25T18:22:10] INFO    Fibonacci 36: Executing
-[2026-10-25T18:22:10] INFO    Fibonacci 37: Executing
-[2026-10-25T18:22:12] INFO    Fibonacci 36: Ready
-[2026-10-25T18:22:13] INFO    Fibonacci 37: Ready
-[2026-10-25T18:22:13] INFO    Main: Executing
-[2026-10-25T18:22:13] INFO    14930352 24157817
-[2026-10-25T18:22:13] INFO    Main: Ready
+[2026-12-11T05:05:04] INFO    Fibonacci 36: Executing
+[2026-12-11T05:05:04] INFO    Fibonacci 37: Executing
+[2026-12-11T05:05:07] INFO    Fibonacci 37: Ready
+[2026-12-11T05:05:08] INFO    Fibonacci 36: Ready
+[2026-12-11T05:05:08] INFO    Main: Executing
+[2026-12-11T05:05:08] INFO    14930352 24157817
+[2026-12-11T05:05:08] INFO    Main: Ready
 
-real	0m3.083s
-user	0m5.038s
-sys	0m0.050s
+real	0m4.022s
+user	0m6.685s
+sys	0m0.046s
 ```
 
 The execution time is dominated by the time required to calculate the larger Fibonacci number, as can be seen by setting `n1` to `0`:
 
 ```
 $ bash -c "time iotaa --threads 2 fibonacci2 main 0 37"
-[2026-10-25T18:22:13] INFO    Fibonacci 0: Executing
-[2026-10-25T18:22:13] INFO    Fibonacci 37: Executing
-[2026-10-25T18:22:13] INFO    Fibonacci 0: Ready
-[2026-10-25T18:22:16] INFO    Fibonacci 37: Ready
-[2026-10-25T18:22:16] INFO    Main: Executing
-[2026-10-25T18:22:16] INFO    0 24157817
-[2026-10-25T18:22:16] INFO    Main: Ready
+[2026-12-11T05:05:08] INFO    Fibonacci 0: Executing
+[2026-12-11T05:05:08] INFO    Fibonacci 37: Executing
+[2026-12-11T05:05:08] INFO    Fibonacci 0: Ready
+[2026-12-11T05:05:11] INFO    Fibonacci 37: Ready
+[2026-12-11T05:05:11] INFO    Main: Executing
+[2026-12-11T05:05:11] INFO    0 24157817
+[2026-12-11T05:05:11] INFO    Main: Ready
 
-real	0m2.969s
-user	0m2.940s
-sys	0m0.038s
+real	0m2.851s
+user	0m2.807s
+sys	0m0.053s
 ```
 
 ### In-Memory Asset
@@ -916,11 +917,11 @@ def main(lat: float, lon: float):
 
 ```
 $ iotaa location1 main 40.1672 -105.1091
-[2026-10-25T18:22:16] INFO    JSON for lat 40.1672 lon -105.1091: Executing
-[2026-10-25T18:22:17] INFO    JSON for lat 40.1672 lon -105.1091: Ready
-[2026-10-25T18:22:17] INFO    Main: Executing
-[2026-10-25T18:22:17] INFO    Main: Location: Longmont, CO
-[2026-10-25T18:22:17] INFO    Main: Ready
+[2026-12-11T05:05:11] INFO    JSON for lat 40.1672 lon -105.1091: Executing
+[2026-12-11T05:05:11] INFO    JSON for lat 40.1672 lon -105.1091: Ready
+[2026-12-11T05:05:11] INFO    Main: Executing
+[2026-12-11T05:05:11] INFO    Main: Location: Longmont, CO
+[2026-12-11T05:05:11] INFO    Main: Ready
 ```
 
 Since `val` is initially empty in `json()`, the second argument to `Asset()`, its readiness function, initially returns `False` when called, so the task must execute its action code (the code following the final `yield`). Then `val` becomes non-empty, and thus truthy. When `iotaa` later checks the readiness of `json()` by calling its asset's readiness function, the now-truthy `val` tells `iotaa` that it is safe to proceed past `yield req` (where `req` refers to `json()`) and run the action code in `main()`, where `val` can then safely be extracted by `req.ref`.
@@ -991,15 +992,15 @@ def main(lat: float, lon: float):
 
 ```
 $ iotaa location2 main 40.1672 -105.1091
-[2026-10-25T18:22:17] INFO    JSON for lat 40.1672 lon -105.1091: Executing
-[2026-10-25T18:22:17] INFO    JSON for lat 40.1672 lon -105.1091: Ready
-[2026-10-25T18:22:17] INFO    City for lat 40.1672 lon -105.1091: Executing
-[2026-10-25T18:22:17] INFO    City for lat 40.1672 lon -105.1091: Ready
-[2026-10-25T18:22:17] INFO    State for lat 40.1672 lon -105.1091: Executing
-[2026-10-25T18:22:17] INFO    State for lat 40.1672 lon -105.1091: Ready
-[2026-10-25T18:22:17] INFO    Main: Executing
-[2026-10-25T18:22:17] INFO    Main: Location: Longmont, CO
-[2026-10-25T18:22:17] INFO    Main: Ready
+[2026-12-11T05:05:11] INFO    JSON for lat 40.1672 lon -105.1091: Executing
+[2026-12-11T05:05:12] INFO    JSON for lat 40.1672 lon -105.1091: Ready
+[2026-12-11T05:05:12] INFO    City for lat 40.1672 lon -105.1091: Executing
+[2026-12-11T05:05:12] INFO    City for lat 40.1672 lon -105.1091: Ready
+[2026-12-11T05:05:12] INFO    State for lat 40.1672 lon -105.1091: Executing
+[2026-12-11T05:05:12] INFO    State for lat 40.1672 lon -105.1091: Ready
+[2026-12-11T05:05:12] INFO    Main: Executing
+[2026-12-11T05:05:12] INFO    Main: Location: Longmont, CO
+[2026-12-11T05:05:12] INFO    Main: Ready
 ```
 
 Here, both `city()` and `state()` yield `json(lat, lon)` as a requirement. Since the calls are identical, and because `json()` yields the same taskname for both calls, `iotaa` deduplicates the calls and executes a single `json` task, its assets made available to both callers. This avoids pointless duplicate network requests.
@@ -1036,18 +1037,18 @@ When run before the specified time:
 
 ```
 $ iotaa timegate file $(date -d@$(( $(date +%s) + 3600 )) +%Y-%m-%dT%H)
-[2026-10-25T18:22:17] WARNING Time 2026-10-25 19:00:00+00:00: Not ready [external asset]
-[2026-10-25T18:22:17] WARNING Touch file: Not ready
-[2026-10-25T18:22:17] WARNING Touch file: Requires:
-[2026-10-25T18:22:17] WARNING Touch file: ✖ Time 2026-10-25 19:00:00+00:00
+[2026-12-11T05:05:12] WARNING Time 2026-12-11 06:00:00+00:00: Not ready [external asset]
+[2026-12-11T05:05:12] WARNING Touch file: Not ready
+[2026-12-11T05:05:12] WARNING Touch file: Requires:
+[2026-12-11T05:05:12] WARNING Touch file: ✖ Time 2026-12-11 06:00:00+00:00
 ```
 
 When run after the specified time:
 
 ```
 $ iotaa timegate file $(date -d@$(( $(date +%s) - 3600 )) +%Y-%m-%dT%H)
-[2026-10-25T18:22:18] INFO    Touch file: Executing
-[2026-10-25T18:22:18] INFO    Touch file: Ready
+[2026-12-11T05:05:12] INFO    Touch file: Executing
+[2026-12-11T05:05:12] INFO    Touch file: Ready
 ```
 
 ### Upstream Resource
@@ -1084,16 +1085,16 @@ An attempt to download data related to tomorrow's 00:00 UTC weather forecast, wh
 
 ```
 $ iotaa upstream file https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.$(date -d "tomorrow 00:00" +%Y%m%d)/conus/hrrr.t00z.wrfnatf00.grib2.idx
-[2026-10-25T18:22:18] WARNING Upstream resource https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261026/conus/hrrr.t00z.wrfnatf00.grib2.idx: Not ready [external asset]
-[2026-10-25T18:22:18] WARNING Local resource hrrr.t00z.wrfnatf00.grib2.idx: Not ready
-[2026-10-25T18:22:18] WARNING Local resource hrrr.t00z.wrfnatf00.grib2.idx: Requires:
-[2026-10-25T18:22:18] WARNING Local resource hrrr.t00z.wrfnatf00.grib2.idx: ✖ Upstream resource https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261026/conus/hrrr.t00z.wrfnatf00.grib2.idx
+[2026-12-11T05:05:12] WARNING Upstream resource https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261212/conus/hrrr.t00z.wrfnatf00.grib2.idx: Not ready [external asset]
+[2026-12-11T05:05:12] WARNING Local resource hrrr.t00z.wrfnatf00.grib2.idx: Not ready
+[2026-12-11T05:05:12] WARNING Local resource hrrr.t00z.wrfnatf00.grib2.idx: Requires:
+[2026-12-11T05:05:12] WARNING Local resource hrrr.t00z.wrfnatf00.grib2.idx: ✖ Upstream resource https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20261212/conus/hrrr.t00z.wrfnatf00.grib2.idx
 ```
 
 A successful download of data from yesterday's 00:00 UTC forecast, which is available:
 
 ```
 $ iotaa upstream file https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.$(date -d "yesterday 00:00" +%Y%m%d)/conus/hrrr.t00z.wrfnatf00.grib2.idx
-[2026-10-25T18:22:18] INFO    Local resource hrrr.t00z.wrfnatf00.grib2.idx: Executing
-[2026-10-25T18:22:18] INFO    Local resource hrrr.t00z.wrfnatf00.grib2.idx: Ready
+[2026-12-11T05:05:13] INFO    Local resource hrrr.t00z.wrfnatf00.grib2.idx: Executing
+[2026-12-11T05:05:13] INFO    Local resource hrrr.t00z.wrfnatf00.grib2.idx: Ready
 ```

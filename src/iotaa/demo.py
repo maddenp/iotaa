@@ -2,7 +2,7 @@
 iotaa.demo.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from iotaa import Asset, collection, external, log, task
@@ -67,9 +67,9 @@ def steeped_tea(basedir):
     steep_time = lambda x: Asset("elapsed time", lambda: x)
     t = 10  # seconds
     if water.exists():
-        water_poured_time = datetime.fromtimestamp(water.stat().st_mtime, tz=timezone.utc)
+        water_poured_time = datetime.fromtimestamp(water.stat().st_mtime, tz=UTC)
         ready_time = water_poured_time + timedelta(seconds=t)
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
         ready = now >= ready_time
         remaining = int((ready_time - now).total_seconds())
         yield steep_time(ready)

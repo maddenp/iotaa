@@ -23,14 +23,14 @@ test:
   requires:
     - docformatter 1.7.7.* # 1.7.8 is buggy
     - jq 1.8.*
-    - mypy 2.3.*
+    - mypy 2.4.*
     - pyfakefs 6.2.*
     - pytest 9.1.*
     - pytest-cov 7.1.*
-    - pytest-randomly 4.1.*
+    - pytest-randomly 5.0.*
     - python {{ minpy }}
     - requests 2.34.*
-    - ruff 0.16.*
+    - ruff 0.17.*
     - types-setuptools
 about:
   home: https://github.com/maddenp/iotaa
