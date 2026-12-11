@@ -457,24 +457,23 @@ def test_Node__add_node_and_predecessors(caplog, fakefs, test_ctxrun):
     assert logged(caplog, "  task bar dict %s" % Path(fakefs, "bar"))
 
 
+@mark.parametrize("level", [0, 1, 3])
 @mark.parametrize("taskname", ["first", "second"])
-def test_Node__add_node_and_predecessors__duplicate(caplog, taskname, test_ctxrun):
+def test_Node__add_node_and_predecessors__duplicate(caplog, level, taskname, test_ctxrun):
     g: TopologicalSorter = TopologicalSorter()
     visited: set[iotaa.Node] = set()
     for name in ["first", taskname]:
         node = iotaa.NodeExternal(
             asset=iotaa.Asset(None, lambda: True), root=False, taskname=name, threads=0
         )
-        test_ctxrun(node._add_node_and_predecessors, g=g, node=node, visited=visited)
+        test_ctxrun(node._add_node_and_predecessors, g=g, node=node, level=level, visited=visited)
     duplicates = [
         (record.levelno, record.getMessage())
         for record in caplog.records
-        if "already exists in the task graph" in record.getMessage()
+        if "[DUPLICATE]" in record.getMessage()
     ]
     expected = (
-        [(logging.DEBUG, "Task 'first' already exists in the task graph")]
-        if taskname == "first"
-        else []
+        [(logging.DEBUG, "%sfirst [DUPLICATE]" % ("  " * level))] if taskname == "first" else []
     )
     assert duplicates == expected
     assert [node.taskname for node in g.static_order()] == sorted({"first", taskname})

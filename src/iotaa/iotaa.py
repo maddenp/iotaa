@@ -126,7 +126,7 @@ class Node(ABC):
         if visited is None:
             visited = set()
         if node in visited:
-            log.debug("Task '%s' already exists in the task graph", node.taskname)
+            log.debug("%s%s [DUPLICATE]", "  " * level, str(node.taskname))
             return
         visited.add(node)
         log.debug("%s%s", "  " * level, str(node.taskname))
