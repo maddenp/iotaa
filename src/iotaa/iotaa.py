@@ -126,6 +126,7 @@ class Node(ABC):
         if visited is None:
             visited = set()
         if node in visited:
+            log.debug("Task '%s' already exists in the task graph", node.taskname)
             return
         visited.add(node)
         log.debug("%s%s", "  " * level, str(node.taskname))
@@ -143,7 +144,6 @@ class Node(ABC):
         :return: The graph.
         """
         g: TopologicalSorter = TopologicalSorter()
-        log.debug("Deduplicating task-graph nodes")
         self._debug_header("Task Graph")
         self._add_node_and_predecessors(g, self)
         self._debug_header("Execution")

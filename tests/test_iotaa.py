@@ -457,6 +457,29 @@ def test_Node__add_node_and_predecessors(caplog, fakefs, test_ctxrun):
     assert logged(caplog, "  task bar dict %s" % Path(fakefs, "bar"))
 
 
+@mark.parametrize("taskname", ["first", "second"])
+def test_Node__add_node_and_predecessors__duplicate(caplog, taskname, test_ctxrun):
+    g: TopologicalSorter = TopologicalSorter()
+    visited: set[iotaa.Node] = set()
+    for name in ["first", taskname]:
+        node = iotaa.NodeExternal(
+            asset=iotaa.Asset(None, lambda: True), root=False, taskname=name, threads=0
+        )
+        test_ctxrun(node._add_node_and_predecessors, g=g, node=node, visited=visited)
+    duplicates = [
+        (record.levelno, record.getMessage())
+        for record in caplog.records
+        if "already exists in the task graph" in record.getMessage()
+    ]
+    expected = (
+        [(logging.DEBUG, "Task 'first' already exists in the task graph")]
+        if taskname == "first"
+        else []
+    )
+    assert duplicates == expected
+    assert [node.taskname for node in g.static_order()] == sorted({"first", taskname})
+
+
 def test_Node__add_node_and_predecessors__shared_dependency(shared_dependendency_kit, test_ctxrun):
     root, _, _, _ = shared_dependendency_kit
     g: TopologicalSorter = TopologicalSorter()
