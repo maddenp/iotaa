@@ -28,7 +28,7 @@ See the _In-Memory Asset_ topic in the _Cookbook_ section for a strategy for han
 
 ## Tasks
 
-A task is a decorated Python function that yields to `iotaa` its name and, depending on its type (see below), assets and/or required tasks. A task's identity is its name, so multiple tasks yielding the same name are considered equivalent, and `iotaa` will deduplicate them. For this reason, it is crucial to **ensure that distinct tasks yield distinct names**.
+A task is a decorated Python function that yields to `iotaa` its name and, depending on its type (see below), assets and/or required tasks. A task's identity is its name, so multiple tasks yielding the same name are considered equivalent, and `iotaa` will deduplicate them. For this reason, it is crucial to **ensure that distinct tasks yield distinct names**. (For help when debugging, when `iotaa` is run with verbose logging enabled, the logged `Task Graph` tree will show duplicate nodes tagged with `[DUPLICATE]`. If these appear in unexpected places in the tree, consider yielding distinct task names.)
 
 Following its `yield` statements, a task that readies an asset provides action code to do so, which is only executed if the assets of all required tasks are ready, and which may make use of those assets in its work.
 
@@ -179,7 +179,7 @@ In the base environment of a conda installation ([Miniforge](https://github.com/
 
 ## Important Notes and Tips
 
-- Tasks yielding the same task name are deemed equivalent by `iotaa`, which will add a single representative to the task graph for execution and discard duplicates. Be sure that distinct tasks yield distinct names. If it appears that `iotaa` is not executing all expected tasks, too-general task names may be the cause.
+- Tasks yielding the same task name are deemed equivalent by `iotaa`, which will add a single representative to the task graph for execution and discard duplicates. Be sure that distinct tasks yield distinct names. If it appears that `iotaa` is not executing all expected tasks, too-general task names may be the cause. Look for tasks marked `[DUPLICATE]` in the `Task Graph` section of the verbose log.
 - For efficient task-graph execution, if `iotaa` finds that a task's assets are ready, it will ignore all that task's requirements, adding no nodes for them to the task graph. Furthermore, when it _does_ process a task's requirement(s), it will discard any that are themselves ready. Thus, yielding assets as soon as possible, before doing any work constructing requirements, may speed up workflow execution.
 - Tasks whose assets are ready will not be re-executed, nor their requirements revisited. So, in order to force re-execution (for example, after a configuration change that would produce different assets) it is necessary to externally make them _not ready_, for example by deleting on-disk files for filesystem-based assets.
 - The `iotaa` keyword argument to task functions is reserved. Its value must be a dictionary whose keys are selected from the options below. Except when using the `root` option (see below), `iotaa` should not be specified when calling a task function to create a requirement inside another `iotaa`-decorated task function, but only (and optionally) when calling a task function to trigger execution of a task graph. It is consumed by `iotaa`, not passed on to task functions, and should not appear in task functions' argument lists. Since it does not appear in argument lists, linter complaints may need to be suppressed at some call sites.
